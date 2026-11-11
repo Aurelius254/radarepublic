@@ -934,3 +934,8 @@ html.tw .hero-title .outline { visibility: hidden; }
 .scan-result.wrong { background: rgba(255, 191, 64, .12); border-color: rgba(255, 191, 64, .5); }
 .scan-result.wrong .sr-ic { background: #ffbf40; color: #07060b; }
 @media (max-width: 960px) { .scan-wrap { grid-template-columns: 1fr; } .scan-result { min-height: 0; padding: 22px 18px; } }
+
+/* ---------- Page loading (catalogue still arriving) ---------- */
+body.rr-loading #site-footer, body.rr-loading .site-footer { visibility: hidden; }
+body.rr-loading main:empty, body.rr-loading #root:empty { min-height: 70vh; display: grid; place-items: center; }
+body.rr-loading main:empty::before, body.rr-loading #root:empty::before { content: ""; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .14); border-top-color: var(--pink); animation: spin .8s linear infinite; }

@@ -388,13 +388,16 @@
     if (c.faq) D.faq = c.faq;
   }
   const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms));
+  // While the catalogue loads, hide the footer and show a small loader (otherwise the footer
+  // sits at the top of an empty page for a moment). Pages render in the same tick it's removed.
+  if (db && document.body.dataset.page !== "admin") document.body.classList.add("rr-loading");
   const catalogReady = (async () => {
     if (!db || document.body.dataset.page === "admin") return;
     let fresh = null;
     try { fresh = await Promise.race([fetchCatalog(), timeout(6000)]); }
     catch (e) { console.warn("Using saved catalogue:", e.message); applyCatalog(store.get(CATALOG_KEY, null)); return; }
     if (fresh) { store.set(CATALOG_KEY, fresh); applyCatalog(fresh); } else store.del(CATALOG_KEY);
-  })().catch((e) => console.error(e)).then(() => { renderFooter(); updateBadge(); });
+  })().catch((e) => console.error(e)).then(() => { renderFooter(); updateBadge(); document.body.classList.remove("rr-loading"); });
   function ready(fn) { catalogReady.then(() => { try { fn(); } catch (e) { console.error(e); } }); }
 
   /* =========================================================
