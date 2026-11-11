@@ -398,6 +398,13 @@
     catch (e) { console.warn("Using saved catalogue:", e.message); applyCatalog(store.get(CATALOG_KEY, null)); return; }
     if (fresh) { store.set(CATALOG_KEY, fresh); applyCatalog(fresh); } else store.del(CATALOG_KEY);
   })().catch((e) => console.error(e)).then(() => { renderFooter(); updateBadge(); document.body.classList.remove("rr-loading"); });
+  // Privacy / Terms pages: section menu from the headings, and the live contact email.
+  function legalPage() {
+    const nav = $("[data-legal-nav]");
+    if (nav) nav.innerHTML = $$(".legal section[id]").map((s) => `<a href="#${s.id}">${esc((($("h2", s) || {}).textContent || "").replace(/^\d+\.\s*/, ""))}</a>`).join("");
+    const mail = D.contact && D.contact.email;
+    if (mail) $$("[data-contact-email]").forEach((a) => { a.href = "mailto:" + mail; a.textContent = mail; });
+  }
   function ready(fn) { catalogReady.then(() => { try { fn(); } catch (e) { console.error(e); } }); }
 
   /* =========================================================
@@ -624,7 +631,7 @@
           <div class="foot-col"><h4>Help</h4><ul>
             <li><a href="contact.html">Contact us</a></li><li><a href="contact.html?topic=support">Support</a></li><li><a href="faq.html#refunds">Refunds</a></li></ul></div>
           <div class="foot-col"><h4>Company</h4><ul>
-            <li><a href="faq.html">FAQs</a></li><li><a href="#">Privacy policy</a></li><li><a href="#">Terms of use</a></li></ul></div>
+            <li><a href="faq.html">FAQs</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms of use</a></li></ul></div>
         </div>
         <div class="foot-bottom">
           <a class="credit" href="https://aureliusgithaka.netlify.app/" target="_blank" rel="noopener">Paper &amp; Potion</a>
@@ -735,6 +742,7 @@
             <div class="field" data-f="su-email"><label class="label" for="su-email">Email</label><input class="input" id="su-email" type="email" placeholder="Email address" autocomplete="email"><span class="err-msg">Enter a valid email address</span></div>
             ${pwField("su-newpw", "Password", "Password (8+ characters)")}
             <button class="btn btn-primary btn-block btn-lg" type="submit" id="auth-submit">Create account ${icon("arrow")}</button>
+            <p class="consent">By creating an account you agree to our <a href="terms.html" target="_blank">Terms of use</a> and <a href="privacy.html" target="_blank">Privacy policy</a>.</p>
           </form>
           <p class="switch">Already on Rada Republic? <button type="button" data-switch="login">Sign in</button></p>`;
       } else {
@@ -850,7 +858,7 @@
     currentUser, updateUser, changePassword, logout, openAuth, normPhone, validPhone, validEmail, prettyPhone, saveMessage, subscribe,
     cart, addToCart, setQty, removeItem, clearCart, cartCount, cartSubtotal, cartThumb,
     placeOrder, orderStatus, orderKey, userTickets, userOrders, renderQR, api,
-    openModal, closeModal, phoneField, fieldErr, toast, socialsHTML, initReveal, ready, SAMPLE, db: () => db, auth: () => auth, fetchCatalog
+    openModal, closeModal, phoneField, fieldErr, toast, socialsHTML, initReveal, ready, legalPage, SAMPLE, db: () => db, auth: () => auth, fetchCatalog
   };
 
   renderHeader();

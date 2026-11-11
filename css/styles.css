@@ -939,3 +939,18 @@ html.tw .hero-title .outline { visibility: hidden; }
 body.rr-loading #site-footer, body.rr-loading .site-footer { visibility: hidden; }
 body.rr-loading main:empty, body.rr-loading #root:empty { min-height: 70vh; display: grid; place-items: center; }
 body.rr-loading main:empty::before, body.rr-loading #root:empty::before { content: ""; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .14); border-top-color: var(--pink); animation: spin .8s linear infinite; }
+
+/* ---------- Privacy policy & terms ---------- */
+.legal-updated { margin-top: 14px; font-size: 13px; color: var(--dim); }
+.legal { max-width: 760px; color: #ddd7e5; font-size: 16px; line-height: 1.7; }
+.legal section { scroll-margin-top: 96px; }
+.legal section + section { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border); }
+.legal h2 { font-size: clamp(21px, 2.4vw, 26px); font-weight: 800; color: var(--text); margin-bottom: 12px; }
+.legal h3 { font-size: 15px; font-weight: 700; color: var(--text); margin: 20px 0 6px; }
+.legal p + p, .legal ul + p, .legal p + ul { margin-top: 12px; }
+.legal ul { padding-left: 20px; display: grid; gap: 8px; }
+.legal li::marker { color: var(--pink); }
+.legal b { color: var(--text); font-weight: 600; }
+.consent { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--dim); text-align: center; }
+.consent a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.consent a:hover { color: var(--pink-2); }
