@@ -20,11 +20,12 @@
     ["content", "Site content", "edit"],
     ["faq", "FAQs", "info"],
     ["inbox", "Inbox", "mail"],
-    ["subscribers", "Subscribers", "users"]
+    ["subscribers", "Subscribers", "users"],
+    ["team", "Admins", "user"]
   ];
   const SHAPES = [["tee", "T-shirt"], ["hoodie", "Hoodie"], ["cap", "Cap"], ["bucket", "Bucket hat"], ["bag", "Tote bag"], ["band", "Wristband"], ["pants", "Joggers"]];
   let tab = TABS.some((t) => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : "dashboard";
-  const S = { events: [], products: [], messages: [], subscribers: [], orders: [], site: null, faq: null, loaded: false };
+  const S = { events: [], products: [], messages: [], subscribers: [], orders: [], admins: null, site: null, faq: null, loaded: false };
   let started = false, authKnown = false;
 
   /* ---------- helpers ---------- */
@@ -98,6 +99,7 @@
       S.orders = await db.collection("orders").orderBy("createdAt", "desc").limit(500).get()
         .then((q) => q.docs.map((d) => ({ ...d.data(), id: d.id })))
         .catch((e) => { console.warn("orders", e); return []; });
+      S.admins = await loadAdmins();
       S.loaded = true;
     } catch (e) { S.error = (e.code || "") + " " + (e.message || e); fail(e, "load the admin data"); }
     renderNav(); view();
@@ -122,7 +124,7 @@
     const m = $("#cp-main"); if (!m) return;
     if (!S.loaded) { m.innerHTML = S.error ? `<div class="empty"><h2>Couldn't load the admin data</h2><p class="muted">${esc(S.error)}</p><div class="actions"><button class="btn btn-primary" onclick="location.reload()">Try again</button></div></div>` : `<div class="empty"><span class="spinner"></span></div>`; return; }
     if (tab !== "scan") stopScan();
-    try { ({ dashboard: vDashboard, orders: vOrders, scan: vScan, events: vEvents, merch: vMerch, content: vContent, faq: vFaq, inbox: vInbox, subscribers: vSubscribers }[tab] || vDashboard)(m); }
+    try { ({ dashboard: vDashboard, orders: vOrders, scan: vScan, events: vEvents, merch: vMerch, content: vContent, faq: vFaq, inbox: vInbox, subscribers: vSubscribers, team: vTeam }[tab] || vDashboard)(m); }
     catch (e) { console.error(e); m.innerHTML = `<div class="empty"><h2>This section hit a problem</h2><pre style="white-space:pre-wrap;text-align:left;font-size:12.5px;color:#ff8b96">${esc(e.message)}</pre></div>`; }
     m.scrollTop = 0;
   }
@@ -783,6 +785,77 @@
     $$("[data-del]", m).forEach((b) => b.addEventListener("click", async () => {
       if (!confirm(`Remove ${b.dataset.del} from the newsletter list?`)) return;
       try { await db.doc("subscribers/" + b.dataset.del).delete(); S.subscribers = S.subscribers.filter((s) => s.id !== b.dataset.del); renderNav(); vSubscribers(m); toast("Removed.", "ok"); } catch (err) { fail(err, "remove"); }
+    }));
+  }
+
+  /* =========================================================
+     ADMINS (team)
+     Add someone by the email they signed up with. They must create an account first.
+     ========================================================= */
+  async function loadAdmins() {
+    try {
+      const q = await db.collection("admins").get();
+      return await Promise.all(q.docs.map(async (d) => {
+        const a = { ...d.data(), id: d.id };
+        if (!a.email || !a.name) {   // admins added by hand in the console: fill in from their profile
+          const u = await db.doc("users/" + d.id).get().catch(() => null);
+          if (u && u.exists) { a.name = a.name || u.data().name; a.email = a.email || u.data().email; }
+        }
+        return a;
+      }));
+    } catch (e) { console.warn("admins", e.message); return null; }   // null = rules not updated yet
+  }
+  function vTeam(m) {
+    const me = auth.currentUser.uid;
+    if (S.admins === null) {
+      m.innerHTML = head("Admins", "") + `<div class="cp-banner">${icon("info")}<div><b>One setup step needed</b>
+        <p>Publish the latest database rules (the <code>firestore.rules</code> file) in Firebase → Firestore Database → Rules, then refresh this page.</p></div></div>`;
+      return;
+    }
+    const list = S.admins.slice().sort((a, b) => (a.id === me ? -1 : b.id === me ? 1 : String(a.name || "").localeCompare(b.name || "")));
+    m.innerHTML = head("Admins", "People who can open this panel, edit the site, see orders and scan tickets at the gate.") + `
+      <form class="panel" id="tm-form" novalidate style="margin-bottom:18px">
+        <div class="panel-title"><span class="num">${icon("user")}</span><div><h3>Add an admin</h3><p>They need a Rada Republic account first. Ask them to sign up, then enter the email they used.</p></div></div>
+        <div class="tm-add">
+          <div class="field" data-f="tm-email" style="margin:0"><input class="input" id="tm-email" type="email" placeholder="their@email.com" autocomplete="off"><span class="err-msg" id="tm-err">Enter a valid email</span></div>
+          <button class="btn btn-primary" type="submit" id="tm-add">Add admin</button>
+        </div>
+      </form>
+      <div class="cp-list">${list.map((a) => `<div class="cp-row">
+          <span class="icon-btn avatar" aria-hidden="true" style="pointer-events:none">${esc(RR.initials(a.name || a.email || "?"))}</span>
+          <div class="cp-row-main"><b>${esc(a.name || "Unnamed account")}${a.id === me ? ` <span class="tag pink" style="margin-left:6px">You</span>` : ""}</b>
+            <small>${esc(a.email || a.id)}${a.addedAt ? ` · added ${esc(when(a.addedAt))}` : ""}</small></div>
+          <div class="cp-row-actions">${a.id === me ? `<small class="muted">You can't remove yourself</small>` : `<button class="btn btn-ghost btn-sm danger" data-rm-admin="${esc(a.id)}">Remove</button>`}</div>
+        </div>`).join("")}</div>
+      <p class="muted" style="font-size:13px;margin-top:14px">Every admin can add and remove other admins, so only add people you trust.</p>`;
+
+    $("#tm-form", m).addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const f = $("#tm-form", m), input = $("#tm-email", m), err = $("#tm-err", m);
+      const email = input.value.trim().toLowerCase();
+      const showErr = (msg) => { err.textContent = msg; RR.fieldErr(f, "tm-email", true); };
+      RR.fieldErr(f, "tm-email", false);
+      if (!RR.validEmail(email)) return showErr("Enter a valid email");
+      const btn = $("#tm-add", m); busy(btn, true, "Adding…");
+      try {
+        let q = await db.collection("users").where("email", "==", email).limit(1).get();
+        if (q.empty && email !== input.value.trim()) q = await db.collection("users").where("email", "==", input.value.trim()).limit(1).get();
+        if (q.empty) { busy(btn, false); return showErr("No account uses that email. Ask them to sign up on the site first, then try again."); }
+        const u = q.docs[0];
+        if (S.admins.some((a) => a.id === u.id)) { busy(btn, false); return showErr("They're already an admin."); }
+        const rec = { name: u.data().name || "", email: u.data().email || email, addedBy: auth.currentUser.uid, addedAt: TS() };
+        await db.doc("admins/" + u.id).set(rec);
+        S.admins.push({ ...rec, id: u.id, addedAt: new Date() });
+        toast(`${rec.name || rec.email} is now an admin. They'll see "Admin panel" in their account menu after refreshing.`, "ok");
+        vTeam(m);
+      } catch (e) { busy(btn, false); fail(e, "add that admin"); }
+    });
+    $$("[data-rm-admin]", m).forEach((b) => b.addEventListener("click", async () => {
+      const a = S.admins.find((x) => x.id === b.dataset.rmAdmin);
+      if (!confirm(`Remove ${a.name || a.email} as an admin? They'll keep their normal account.`)) return;
+      busy(b, true, "Removing…");
+      try { await db.doc("admins/" + a.id).delete(); S.admins = S.admins.filter((x) => x.id !== a.id); toast("Removed.", "ok"); vTeam(m); }
+      catch (e) { busy(b, false); fail(e, "remove that admin"); }
     }));
   }
 

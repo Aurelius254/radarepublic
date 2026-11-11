@@ -122,7 +122,7 @@ window.RR_DATA = {
     { id: "merch", title: "Merch & delivery", items: [
       { q: "Where do you deliver?", a: "Anywhere in Kenya. Delivery fees are shown at checkout based on your area." },
       { q: "How long does delivery take?", a: "Usually 1â€“3 days. We'll call the number you gave us to arrange the drop-off." },
-      { q: "What if my size doesn't fit?", a: "Contact us within a few days of delivery and we'll help you exchange it, subject to stock." }
+      { q: "What if my size doesn't fit?", a: "Contact us within 7 days of delivery and we'll exchange it, as long as it's unworn, unwashed and still has its tags. Exchanges depend on stock." }
     ] },
     { id: "refunds", title: "Refunds", items: [
       { q: "Can I get a refund on a ticket?", a: "Tickets are generally non-refundable. If an event is cancelled, you'll be refunded to the M-Pesa number you paid with. If it's postponed, your ticket stays valid for the new date." },
