@@ -138,6 +138,7 @@ window.RR_DATA = {
     email: "hello@radarepublic.co.ke",
     phone: "+254 700 000 000",
     whatsapp: "+254 700 000 000",
+    whatsappMessage: "Hi Rada Republic! ",
     location: "Eldoret, Kenya",
     hours: "Mon–Sat, 9am – 6pm",
     socials: {

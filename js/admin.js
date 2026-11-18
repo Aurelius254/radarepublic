@@ -418,7 +418,8 @@
       <form id="ct-form" novalidate>
         <div class="panel"><div class="panel-title"><h3>Contact details</h3><p>Shown on the Contact page.</p></div><div class="form-grid">
           ${fld("c-email", "Email", c.email, { type: "email" })}${fld("c-phone", "Phone", c.phone)}
-          ${fld("c-wa", "WhatsApp", c.whatsapp)}${fld("c-loc", "Location", c.location)}
+          ${fld("c-wa", "WhatsApp number", c.whatsapp, { ph: "e.g. 0712 345 678" })}${fld("c-loc", "Location", c.location)}
+          ${area("c-wa-msg", "WhatsApp opening message", c.whatsappMessage ?? "Hi Rada Republic! ", { rows: 2, ph: "e.g. Hi Rada Republic! I have a question about…", hint: "Already typed in for people when they tap WhatsApp on the Contact page. They can edit it before sending. Leave empty for a blank chat." })}
           ${fld("c-hours", "Opening hours", c.hours, { span: true })}</div></div>
         <div class="panel"><div class="panel-title"><h3>Social links</h3><p>Full links, e.g. https://instagram.com/radarepublic. They appear in the footer.</p></div><div class="form-grid">
           ${fld("s-ig", "Instagram", so.instagram)}${fld("s-tt", "TikTok", so.tiktok)}${fld("s-x", "X (Twitter)", so.x)}${fld("s-fb", "Facebook", so.facebook)}${fld("s-yt", "YouTube", so.youtube, { span: true })}</div></div>
@@ -439,7 +440,7 @@
       const delivery = $$(".zone-row", zones).map((r, i) => ({ id: slug($('[data-k="name"]', r).value) || "zone-" + i, name: $('[data-k="name"]', r).value.trim(), fee: Number($('[data-k="fee"]', r).value) || 0 })).filter((z) => z.name);
       if (!delivery.length) return toast("Add at least one delivery zone.", "err");
       const data = {
-        contact: { email: val(f, "c-email").trim(), phone: val(f, "c-phone").trim(), whatsapp: val(f, "c-wa").trim(), location: val(f, "c-loc").trim(), hours: val(f, "c-hours").trim(),
+        contact: { email: val(f, "c-email").trim(), phone: val(f, "c-phone").trim(), whatsapp: val(f, "c-wa").trim(), whatsappMessage: val(f, "c-wa-msg").trim(), location: val(f, "c-loc").trim(), hours: val(f, "c-hours").trim(),
           socials: { instagram: val(f, "s-ig").trim(), tiktok: val(f, "s-tt").trim(), x: val(f, "s-x").trim(), facebook: val(f, "s-fb").trim(), youtube: val(f, "s-yt").trim() } },
         heroBadge: val(f, "h-badge").trim(), delivery, updatedAt: TS()
       };

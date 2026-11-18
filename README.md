@@ -53,8 +53,10 @@ Then open http://localhost:5174. Local pages call the live functions at radarepu
 | `MPESA_ENV` | `sandbox` for testing, `production` when live. |
 | `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET` | From your app on developer.safaricom.co.ke. |
 | `MPESA_CALLBACK_SECRET` | Any long random text. Protects the payment callback. |
-| `MPESA_SHORTCODE`, `MPESA_PASSKEY` | Production only (sandbox uses Safaricom's test values 174379 and its public passkey). |
-| `MPESA_TYPE` | Optional: `till` for a Buy Goods till; default is paybill. |
+| `MPESA_SHORTCODE` | Production: your paybill number, or for a till the **store (head office) number**. Sandbox uses 174379. |
+| `MPESA_TILL` | Production, Buy Goods only: the till number customers pay into. Setting it switches checkout to till payments. |
+| `MPESA_PASSKEY` | Production: the Lipa na M-Pesa passkey Safaricom emails you after Go Live. Sandbox uses the public test passkey. |
+| `MPESA_TYPE` | Optional override: `till` or `paybill`. |
 | `BREVO_API_KEY` | Brevo → SMTP & API → API keys. Free plan: 300 emails a day. |
 | `MAIL_FROM` | A sender email verified in Brevo. `MAIL_FROM_NAME` and `MAIL_REPLY_TO` are optional. |
 

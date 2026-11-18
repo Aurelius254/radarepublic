@@ -80,7 +80,7 @@ body.home {
 .brand-mark { width: 40px; height: 46px; flex-shrink: 0; display: grid; place-items: center; }
 .brand-mark img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(255, 190, 60, .25)); }
 .brand-name { font-weight: 800; letter-spacing: -.02em; font-size: 17px; line-height: 1.05; }
-.brand-name span { display: block; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-name span { display: block; }
 
 .search { position: relative; flex: 1; max-width: 400px; }
 .nav > .search { margin-left: auto; }

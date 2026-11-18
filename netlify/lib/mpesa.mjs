@@ -3,9 +3,10 @@
 //   MPESA_ENV              "sandbox" (testing) or "production"
 //   MPESA_CONSUMER_KEY     from the Daraja app
 //   MPESA_CONSUMER_SECRET  from the Daraja app
-//   MPESA_SHORTCODE        paybill / till (sandbox defaults to 174379)
+//   MPESA_SHORTCODE        paybill number, or for a till the STORE (head office) number (sandbox defaults to 174379)
+//   MPESA_TILL             till number customers pay into (Buy Goods). Setting it switches to till payments.
 //   MPESA_PASSKEY          Lipa na M-Pesa passkey (sandbox has a public default)
-//   MPESA_TYPE             optional: "paybill" (default) or "till"
+//   MPESA_TYPE             optional: "paybill" or "till" (defaults to till when MPESA_TILL is set)
 //   MPESA_CALLBACK_SECRET  any long random text; protects the callback URL
 import { SITE_URL } from "./firebase.mjs";
 
@@ -22,9 +23,13 @@ export function mpesaConfig() {
     secret: process.env.MPESA_CONSUMER_SECRET,
     shortcode: process.env.MPESA_SHORTCODE || (sandbox ? SANDBOX_SHORTCODE : ""),
     passkey: process.env.MPESA_PASSKEY || (sandbox ? SANDBOX_PASSKEY : ""),
-    till: (process.env.MPESA_TYPE || "").toLowerCase() === "till",
+    tillNumber: (process.env.MPESA_TILL || "").trim(),
     callbackSecret: process.env.MPESA_CALLBACK_SECRET || ""
   };
+  const type = (process.env.MPESA_TYPE || "").toLowerCase();
+  c.till = type ? type === "till" : !!c.tillNumber;
+  // Who receives the money: the till number for Buy Goods, otherwise the paybill itself.
+  c.partyB = c.till ? (c.tillNumber || c.shortcode) : c.shortcode;
   c.missing = [["MPESA_CONSUMER_KEY", c.key], ["MPESA_CONSUMER_SECRET", c.secret], ["MPESA_SHORTCODE", c.shortcode], ["MPESA_PASSKEY", c.passkey], ["MPESA_CALLBACK_SECRET", c.callbackSecret]]
     .filter(([, v]) => !v).map(([k]) => k);   // names only, never values
   c.ready = !c.missing.length;
@@ -71,7 +76,7 @@ export async function stkPush(c, { phone, amount, reference, description }) {
     TransactionType: c.till ? "CustomerBuyGoodsOnline" : "CustomerPayBillOnline",
     Amount: Math.round(amount),
     PartyA: "254" + phone,
-    PartyB: c.shortcode,
+    PartyB: c.partyB,
     PhoneNumber: "254" + phone,
     CallBackURL: callback,
     AccountReference: String(reference).slice(0, 12),
