@@ -49,7 +49,7 @@ export default async (req) => {
         try {
           const r = await stkQuery(mp, o.checkoutRequestId);
           if (r) { await finalizeOrder(db, id, { ok: r.ok, code: r.code, desc: r.desc }); }
-          else if (age > 4 * 60e3) { await finalizeOrder(db, id, { ok: false, code: 1019, desc: "No answer from M-Pesa" }); }
+          // No answer yet: leave it pending. Never call it failed unless M-Pesa says so.
         } catch (e) { console.warn("stk query failed", e.message); }
         snap = await ref.get(); o = snap.data();
       }

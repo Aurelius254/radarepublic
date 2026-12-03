@@ -102,6 +102,7 @@ export async function stkQuery(c, checkoutRequestId) {
   const d = res.data || {};
   if (d.ResultCode === undefined || d.ResultCode === null || d.errorCode) return null;   // still processing (or rate limited)
   const code = Number(d.ResultCode);
+  if (code === 4999 || /process/i.test(d.ResultDesc || "") && code !== 0) return null;   // "still under processing" is not a failure
   return { ok: code === 0, code, desc: d.ResultDesc || "" };
 }
 

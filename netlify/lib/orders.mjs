@@ -29,7 +29,9 @@ export async function finalizeOrder(db, orderId, result) {
     if (!snap.exists) return { order: null, changed: false };
     const o = snap.data();
 
-    if (o.status !== "pending") {
+    // A confirmed payment always wins, even if it arrives after we marked the order failed or cancelled.
+    const latePayment = result.ok && (o.status === "failed" || o.status === "cancelled");
+    if (o.status !== "pending" && !latePayment) {
       // A late callback can still fill in the M-Pesa receipt number.
       if (o.status === "paid" && result.ok && result.receipt && !o.mpesaReceipt) tx.update(ref, { mpesaReceipt: result.receipt });
       return { order: { ...o, id: snap.id }, changed: false };

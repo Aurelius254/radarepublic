@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/logo-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261118a">
+  <link rel="stylesheet" href="css/styles.css?v=20261202a">
 </head>
 <body data-page="checkout">
   <div id="site-header"></div>
@@ -21,9 +21,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=20261118a"></script>
-  <script src="js/data.js?v=20261118a"></script>
-  <script src="js/app.js?v=20261118a"></script>
+  <script src="js/firebase-config.js?v=20261202a"></script>
+  <script src="js/data.js?v=20261202a"></script>
+  <script src="js/app.js?v=20261202a"></script>
   <script>
     RR.ready(function () {
       const { $, $$, icon, esc, fmt } = RR;
@@ -163,13 +163,13 @@
           RR.clearCart();
           setTimeout(() => { location.href = `order.html?id=${encodeURIComponent(id)}&k=${encodeURIComponent(key)}`; }, 1000);
         };
-        const failed = (msg) => {
+        const failed = (msg, unsure = false) => {
           $(".phone-ill", o).classList.add("fail");
-          $("h2", o).textContent = "Payment not completed";
+          $("h2", o).textContent = unsure ? "Still waiting for M-Pesa" : "Payment not completed";
           $('[data-s="2"] .dot', o).innerHTML = "";
           $("#stk-msg", o).innerHTML = `<div class="form-err" style="display:block;margin:4px 0 14px">${esc(msg || "The payment didn't go through.")}</div>`;
-          $("#stk-tip", o).textContent = "Nothing was charged. You can try again.";
-          const b = $("#stk-cancel", o); b.className = "btn btn-primary btn-block"; b.textContent = "Try again";
+          $("#stk-tip", o).textContent = unsure ? "Check your M-Pesa messages before paying again." : "You can try again.";
+          const b = $("#stk-cancel", o); b.className = "btn btn-primary btn-block"; b.textContent = unsure ? "Close" : "Try again";
         };
         const poll = async () => {
           if (stopped) return;
@@ -178,7 +178,7 @@
           const st = r.order && r.order.status;
           if (st === "paid") return done(r.order);
           if (st === "failed" || st === "cancelled") return failed(r.order.message);
-          if (Date.now() - started > 5 * 60e3) return failed("We didn't hear back from M-Pesa. If money left your account, your tickets will still be emailed to you.");
+          if (Date.now() - started > 5 * 60e3) return failed("We didn't hear back from M-Pesa. If money left your account, don't pay again. Contact us with your M-Pesa code.", true);
           timer = setTimeout(poll, Date.now() - started < 60e3 ? 3000 : 5000);
         };
         timer = setTimeout(poll, 4000);
